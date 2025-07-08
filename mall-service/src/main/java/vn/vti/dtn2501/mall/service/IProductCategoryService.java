@@ -1,7 +1,8 @@
 package vn.vti.dtn2501.mall.service;
 
-import vn.vti.dtn2501.mall.entity.ProductCategory;
+import vn.vti.dtn2501.mall.payload.request.CreateProductCategoryRequest;
+import vn.vti.dtn2501.mall.payload.response.CreateProductCategoryResponse;
 
 public interface IProductCategoryService {
-  ProductCategory create(ProductCategory productCategory);
+  CreateProductCategoryResponse create(CreateProductCategoryRequest request);
 }

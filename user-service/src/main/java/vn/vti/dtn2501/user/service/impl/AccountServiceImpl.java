@@ -9,8 +9,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.vti.dtn2501.user.client.NotificationClient;
 import vn.vti.dtn2501.user.entity.UserEntity;
 import vn.vti.dtn2501.user.payload.request.CreateAccountRequest;
+import vn.vti.dtn2501.user.payload.request.SendNotificationRequest;
 import vn.vti.dtn2501.user.repository.UserRepository;
 import vn.vti.dtn2501.user.service.IAccountService;
 
@@ -21,6 +23,7 @@ public class AccountServiceImpl implements IAccountService {
 
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
+  private final NotificationClient notificationClient;
 
   @Value("${aws.s3.cdn-domain:domain}")
   private String cdnDomain;
@@ -44,6 +47,13 @@ public class AccountServiceImpl implements IAccountService {
       log.info(
           "(createAccount)Successfully created account for username: [{}] with NORMAL_USER role",
           request.getUsername());
+
+      SendNotificationRequest sendNotificationRequest = new SendNotificationRequest();
+      sendNotificationRequest.setTo(userEntity.getEmail());
+      sendNotificationRequest.setContent("Dang ky tai khoan thanh cong!!!");
+      notificationClient.sendNotification(sendNotificationRequest);
+      log.info("(createAccount)Send notification to user [{}] done!",
+          userEntity.getUsername());
     } catch (Exception e) {
       log.error("(createAccount)Exception when creating account username: [{}] with message: [{}]",
           request.getUsername(),
