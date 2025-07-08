@@ -1,4 +1,4 @@
-package vn.vti.dtn2501;
+package vn.vti.dtn2501.user;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

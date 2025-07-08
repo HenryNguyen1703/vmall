@@ -1,0 +1,55 @@
+package vn.vti.dtn2501.user.service.impl;
+
+import java.io.IOException;
+import java.nio.file.AccessDeniedException;
+import java.util.Collections;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.vti.dtn2501.user.entity.UserEntity;
+import vn.vti.dtn2501.user.payload.request.CreateAccountRequest;
+import vn.vti.dtn2501.user.repository.UserRepository;
+import vn.vti.dtn2501.user.service.IAccountService;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AccountServiceImpl implements IAccountService {
+
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
+
+  @Value("${aws.s3.cdn-domain:domain}")
+  private String cdnDomain;
+
+  @Override
+  @Transactional
+  public void createAccount(CreateAccountRequest request) {
+    try {
+      log.info("(createAccount)Starting to create account with username: [{}]",
+          request.getUsername());
+
+      // Create new user with NORMAL_USER role
+      var userEntity = new UserEntity();
+      userEntity.setUsername(request.getUsername());
+      userEntity.setPassword(passwordEncoder.encode(request.getPassword()));
+      userEntity.setEmail(request.getEmail());
+      userEntity.setPhone(request.getPhone());
+
+      userRepository.save(userEntity);
+
+      log.info(
+          "(createAccount)Successfully created account for username: [{}] with NORMAL_USER role",
+          request.getUsername());
+    } catch (Exception e) {
+      log.error("(createAccount)Exception when creating account username: [{}] with message: [{}]",
+          request.getUsername(),
+          e.getMessage(),
+          e);
+      throw e;
+    }
+  }
+}
