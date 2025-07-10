@@ -1,4 +1,4 @@
-DB_URL: jdbc:mysql://localhost:3306/vmall_user
+DB_URL: jdbc:mysql://localhost:3307/vmall_user
 DB_USERNAME: root
 DB_PASSWORD: root
 SERVER_PORT: 8082
