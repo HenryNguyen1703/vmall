@@ -98,6 +98,12 @@
       <version>1.0-SNAPSHOT</version>
     </dependency>
 
+    <dependency>
+      <groupId>vn.vti.dtn2501</groupId>
+      <artifactId>queue-common</artifactId>
+      <version>1.0-SNAPSHOT</version>
+    </dependency>
+
     <!-- OpenFeign -->
     <dependency>
       <groupId>org.springframework.cloud</groupId>

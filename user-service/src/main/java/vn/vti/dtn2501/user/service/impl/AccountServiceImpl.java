@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.vti.dtn2501.queue.common.Producer;
 import vn.vti.dtn2501.user.client.NotificationClient;
 import vn.vti.dtn2501.user.entity.UserEntity;
 import vn.vti.dtn2501.user.payload.request.CreateAccountRequest;
@@ -24,6 +25,7 @@ public class AccountServiceImpl implements IAccountService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final NotificationClient notificationClient;
+  private final Producer<SendNotificationRequest> producer;
 
   @Value("${aws.s3.cdn-domain:domain}")
   private String cdnDomain;
@@ -51,7 +53,8 @@ public class AccountServiceImpl implements IAccountService {
       SendNotificationRequest sendNotificationRequest = new SendNotificationRequest();
       sendNotificationRequest.setTo(userEntity.getEmail());
       sendNotificationRequest.setContent("Dang ky tai khoan thanh cong!!!");
-      notificationClient.sendNotification(sendNotificationRequest);
+//      notificationClient.sendNotification(sendNotificationRequest);
+      producer.fire(sendNotificationRequest);
       log.info("(createAccount)Send notification to user [{}] done!",
           userEntity.getUsername());
     } catch (Exception e) {
