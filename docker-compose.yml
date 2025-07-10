@@ -19,6 +19,17 @@ services:
     environment:
       CONFIG_LOCATION: ./configs
 
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8888:8888"
+    environment:
+      EUREKA_SERVER: http://discovery-service:8761/eureka
+    networks:
+      - vmall-network
+
   user-service:
     build:
       context: ./user-service
