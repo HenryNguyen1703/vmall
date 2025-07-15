@@ -14,12 +14,3 @@ spring:
             - Path=/mall/**
           filters:
             - RewritePath=/mall/(?<segment>.*), /$\{segment}
-
-
-eureka:
-  instance:
-    prefer-ip-address: true
-  client:
-    register-with-eureka: true
-    service-url:
-      defaultZone: ${EUREKA_SERVER}
