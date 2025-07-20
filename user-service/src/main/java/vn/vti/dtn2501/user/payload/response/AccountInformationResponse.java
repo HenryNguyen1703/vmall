@@ -7,5 +7,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserInformationResponse {
+public class AccountInformationResponse {
+    private String userName;
+    private String phone;
+    private String email;
 }

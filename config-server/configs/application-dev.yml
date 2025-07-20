@@ -1,0 +1,4 @@
+EUREKA_SERVER: http://localhost:8761/eureka
+
+sale:
+  percent: ${SALE_PERCENT:30}

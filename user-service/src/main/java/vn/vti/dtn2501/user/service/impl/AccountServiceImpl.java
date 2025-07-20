@@ -9,11 +9,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.vti.dtn2501.common.api.exeption.VMallException;
 import vn.vti.dtn2501.queue.common.Producer;
 import vn.vti.dtn2501.user.client.NotificationClient;
 import vn.vti.dtn2501.user.entity.UserEntity;
+import vn.vti.dtn2501.user.exception.ExceptionEnum;
 import vn.vti.dtn2501.user.payload.request.CreateAccountRequest;
 import vn.vti.dtn2501.user.payload.request.SendNotificationRequest;
+import vn.vti.dtn2501.user.payload.response.AccountInformationResponse;
 import vn.vti.dtn2501.user.repository.UserRepository;
 import vn.vti.dtn2501.user.service.IAccountService;
 
@@ -64,5 +67,16 @@ public class AccountServiceImpl implements IAccountService {
           e);
       throw e;
     }
+  }
+
+  @Override
+  public AccountInformationResponse getAccountInformation(String userName) {
+    UserEntity user = userRepository.findByUsername(userName)
+            .orElseThrow(() -> new VMallException(ExceptionEnum.NOT_FOUND_USERNAME));
+    AccountInformationResponse accountInformationResponse = new AccountInformationResponse();
+    accountInformationResponse.setPhone(user.getPhone());
+    accountInformationResponse.setEmail(user.getEmail());
+    accountInformationResponse.setUserName(user.getUsername());
+    return accountInformationResponse;
   }
 }
