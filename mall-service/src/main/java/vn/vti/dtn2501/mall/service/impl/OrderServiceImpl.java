@@ -19,6 +19,7 @@ import vn.vti.dtn2501.mall.repository.OrderDetailRepository;
 import vn.vti.dtn2501.mall.repository.OrderRepository;
 import vn.vti.dtn2501.mall.service.IOrderService;
 import org.springframework.beans.factory.annotation.Value;
+import vn.vti.dtn2501.queue.common.Producer;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,9 @@ public class OrderServiceImpl implements IOrderService {
     private final OrderDetailRepository orderDetailRepository;
 
     private final NotificationClient notificationClient;
+
+    private final Producer<SendNotificationRequest> producer;
+
 
     @Value("${sale.percent}")
     private int salePercent;
@@ -93,9 +97,9 @@ public class OrderServiceImpl implements IOrderService {
         Order save = orderRepository.save(order);
         log.info("Order id {} payment successful", request.getOrderId());
         PaymentResponse paymentResponse = new PaymentResponse();
-        paymentResponse.setUserName(order.getUserName());
-        paymentResponse.setEmail(order.getEmail());
-        paymentResponse.setPhone(order.getPhone());
+        paymentResponse.setUserName(save.getUserName());
+        paymentResponse.setEmail(save.getEmail());
+        paymentResponse.setPhone(save.getPhone());
         paymentResponse.setTotal(total);
         log.info("Payment successful: {}", paymentResponse);
 
@@ -103,7 +107,8 @@ public class OrderServiceImpl implements IOrderService {
         SendNotificationRequest sendNotificationRequest = new SendNotificationRequest();
         sendNotificationRequest.setTo(order.getEmail());
         sendNotificationRequest.setContent("Payment successful for username " + order.getUserName());
-        notificationClient.sendNotification(sendNotificationRequest);
+//        notificationClient.sendNotification(sendNotificationRequest);
+        producer.fire(sendNotificationRequest);
         log.info("Payment successful for username {}", order.getUserName());
 
         return paymentResponse;
